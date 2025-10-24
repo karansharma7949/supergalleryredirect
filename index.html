@@ -105,21 +105,7 @@
             <div class="logo">📸</div>
             <h1>Opening SuperGallery...</h1>
             <div class="spinner"></div>
-            <p>If the app doesn't open automatically, download it below.</p>
-        </div>
-
-        <div id="download">
-            <div class="logo">📸</div>
-            <h1>Join Photo Collection</h1>
-            <p>Download SuperGallery to join this collection and start sharing memories!</p>
-
-            <a href="#" id="android-link" class="download-btn android">
-                📱 Download for Android
-            </a>
-
-            <a href="#" id="ios-link" class="download-btn ios">
-                🍎 Download for iOS
-            </a>
+            <p>Redirecting you to the app...</p>
         </div>
     </div>
 
@@ -130,37 +116,51 @@
             return urlParams.get('code') || '';
         }
 
-        // Try to open the app
+        // Seamless app opening with automatic store redirect
         function tryOpenApp() {
             const code = getInviteCode();
             const appUrl = `supergallery://join?code=${code}`;
 
-            // Try to open the app
+            // Detect platform
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isAndroid = /Android/.test(navigator.userAgent);
+
+            // Try to open the app using multiple methods for better detection
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = appUrl;
+            document.body.appendChild(iframe);
+
+            // Also try direct navigation
             window.location.href = appUrl;
 
-            // If app doesn't open in 2 seconds, show download options
+            // Track if user left the page (app opened)
+            let appOpened = false;
+            const startTime = Date.now();
+
+            // If user comes back quickly, app didn't open
+            window.addEventListener('focus', () => {
+                if (Date.now() - startTime < 1000) {
+                    appOpened = false;
+                }
+            });
+
+            // Auto-redirect to appropriate store after 1.2 seconds
             setTimeout(() => {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('download').style.display = 'block';
-            }, 2000);
+                if (!appOpened) {
+                    if (isIOS) {
+                        // Redirect to App Store (replace with your actual iOS app ID)
+                        window.location.href = 'https://apps.apple.com/app/supergallery/id123456789';
+                    } else {
+                        // Redirect to Play Store - NO USER INTERACTION NEEDED!
+                        window.location.href = 'https://play.google.com/store/apps/details?id=com.example.supergallery';
+                    }
+                }
+            }, 1200);
         }
 
-        // Set up download links
-        function setupDownloadLinks() {
-            const code = getInviteCode();
-
-            // Android Play Store link (replace with your actual app package)
-            document.getElementById('android-link').href =
-                'https://play.google.com/store/apps/details?id=com.example.supergallery';
-
-            // iOS App Store link (replace when you have iOS version)
-            document.getElementById('ios-link').href =
-                'https://apps.apple.com/app/joint-gallery/id123456789';
-        }
-
-        // Initialize when page loads
+        // Initialize immediately when page loads
         window.onload = function () {
-            setupDownloadLinks();
             tryOpenApp();
         };
     </script>
