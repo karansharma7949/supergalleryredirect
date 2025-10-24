@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperGallery - Join Collection</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+        }
+
+        p {
+            margin: 0 0 30px 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .android {
+            background: #34A853;
+        }
+
+        .ios {
+            background: #007AFF;
+        }
+
+        #loading {
+            display: block;
+        }
+
+        #download {
+            display: none;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div id="loading">
+            <div class="logo">📸</div>
+            <h1>Opening SuperGallery...</h1>
+            <div class="spinner"></div>
+            <p>If the app doesn't open automatically, download it below.</p>
+        </div>
+
+        <div id="download">
+            <div class="logo">📸</div>
+            <h1>Join Photo Collection</h1>
+            <p>Download SuperGallery to join this collection and start sharing memories!</p>
+
+            <a href="#" id="android-link" class="download-btn android">
+                📱 Download for Android
+            </a>
+
+            <a href="#" id="ios-link" class="download-btn ios">
+                🍎 Download for iOS
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Get invite code from URL
+        function getInviteCode() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('code') || '';
+        }
+
+        // Try to open the app
+        function tryOpenApp() {
+            const code = getInviteCode();
+            const appUrl = `supergallery://join?code=${code}`;
+
+            // Try to open the app
+            window.location.href = appUrl;
+
+            // If app doesn't open in 2 seconds, show download options
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('download').style.display = 'block';
+            }, 2000);
+        }
+
+        // Set up download links
+        function setupDownloadLinks() {
+            const code = getInviteCode();
+
+            // Android Play Store link (replace with your actual app package)
+            document.getElementById('android-link').href =
+                'https://play.google.com/store/apps/details?id=com.example.supergallery';
+
+            // iOS App Store link (replace when you have iOS version)
+            document.getElementById('ios-link').href =
+                'https://apps.apple.com/app/joint-gallery/id123456789';
+        }
+
+        // Initialize when page loads
+        window.onload = function () {
+            setupDownloadLinks();
+            tryOpenApp();
+        };
+    </script>
+</body>
+
+</html>
